@@ -18,6 +18,7 @@ import './save-load'
 import { loadMusic } from './music'
 import { GL_TRIANGLES, GL_FRAMEBUFFER } from './gl/gl-constants'
 import { updateTime, gameTime } from './time'
+import { updateIslandProgress } from './owa-score'
 
 setTimeout(() => {
   buildNoiseTexture()
@@ -28,6 +29,7 @@ setTimeout(() => {
   loadMainShader()
   loadMusic()
   showMainMenu()
+  window.OWA?.ready?.()
 
   const animationFrame = debug_trycatch_wrap(
     (browserTimeInMilliseconds: number) => {
@@ -49,6 +51,7 @@ setTimeout(() => {
         updateAnimations()
         updateGameObjects()
         updateText()
+        updateIslandProgress(true)
       }
 
       debug_updateCameraPosition(cameraPos)

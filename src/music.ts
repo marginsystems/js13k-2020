@@ -14,8 +14,12 @@ const loadMusic = () => {
 }
 
 const playMusic = (): void => {
-  // eslint-disable-next-line @typescript-eslint/no-floating-promises
-  mAudio.play()
+  try {
+    const p = mAudio.play()
+    if (p && typeof p.catch === 'function') {
+      p.catch(() => {})
+    }
+  } catch {}
 }
 
 const pauseMusic = () => mAudio.pause()

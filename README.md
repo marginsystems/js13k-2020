@@ -81,3 +81,15 @@ npm run ts-run src/filename.ts
 - html-minifier - https://github.com/kangax/html-minifier HTML minifier
 - babel - https://babeljs.io/ a JS compiler, to add some minification additional steps
 - and NodeJS, GitHub, eslint, prettier, husky, lint-staged, chalk, and many others.
+
+
+## Open Web Arcade — Arcade Edition
+
+This fork is hosted at https://openwebarcade.com/games/island-not-found. Original game by Ben Clark and Salvatore Previti (MIT License, see `LICENSE`).
+
+Arcade Edition enhancements:
+- **True full-viewport WebGL2 raymarching**: Passes dynamic viewport aspect ratio into both the prerendered and main raymarch shaders for crisp edge-to-edge 16:9 / ultrawide rendering with zero black borders or distortion.
+- **Refined menu & controls**: Instant `Space`/`Enter` start, seamless Pointer Lock with click-and-drag look fallback, aiming reticle, `preventDefault()` on navigation keys, and sandbox-safe audio playback.
+- **Explorer Score & HUD**: Live discovery HUD (`SCORE`, `ITEMS`, `AREAS`) tracking island exploration and puzzle milestones with `window.OWA.score` reporting (while preserving 100% compatibility with existing `ISLAND_NOT_FOUND` localStorage saves).
+
+Run `./build-owa.sh` to build the self-contained bundle in `owa/`.

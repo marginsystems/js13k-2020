@@ -5,6 +5,7 @@ import { setText, clearTexts } from './text'
 import { startOrResumeClick, loadGameButton, saveGameButton, gameStarted } from './page'
 import { MINIGAME } from './state/minigame'
 import { updateMinigameTexture } from './texture-screen'
+import { syncLoadedProgress } from './owa-score'
 
 const data = [GAME_OBJECTS, INVENTORY, ANIMATIONS, MINIGAME, cameraPos, cameraEuler]
 
@@ -25,7 +26,7 @@ const SAVE_GAME = () => {
     localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(data))
     setText('Saved', 2)
     startOrResumeClick(false)
-    loadGameButton.className = ''
+    loadGameButton.className = 'secondary-btn'
   }
 }
 
@@ -37,6 +38,7 @@ const LOAD_GAME = () => {
     clearTexts()
     startOrResumeClick(false) //call this first to update the "started" state before actually setting the load game state:
     deepMerge(data, JSON.parse(savedGame))
+    syncLoadedProgress()
     setText('Game loaded', 2)
     updateMinigameTexture()
   }
@@ -45,4 +47,4 @@ const LOAD_GAME = () => {
 saveGameButton.onclick = SAVE_GAME
 loadGameButton.onclick = LOAD_GAME
 
-loadGameButton.className = getDataFromLocalStorage() ? '' : 'X'
+loadGameButton.className = getDataFromLocalStorage() ? 'secondary-btn' : 'secondary-btn X'

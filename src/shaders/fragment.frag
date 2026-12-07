@@ -977,8 +977,9 @@ void main_c() {
 
 void main_p() {
   vec2 screen = fragCoord / (PRERENDERED_TEXTURE_SIZE * .5) - 1. + .5 / PRERENDERED_TEXTURE_SIZE;
+  float aspect = iX.y > 0.1 ? iX.y : SCREEN_ASPECT_RATIO;
 
-  vec3 ray = normalize(iCameraMat3 * vec3(screen.x * -SCREEN_ASPECT_RATIO, screen.y, PROJECTION_LEN));
+  vec3 ray = normalize(iCameraMat3 * vec3(screen.x * -aspect, screen.y, PROJECTION_LEN));
 
   float dist = rayMarch(iCameraPos, ray, 1.2 / PRERENDERED_TEXTURE_SIZE, MIN_DIST);
 
@@ -994,8 +995,9 @@ void main_p() {
 // Main shader
 void main_m() {
   vec2 screen = fragCoord / (iResolution * .5) - 1.;
+  float aspect = iX.y > 0.1 ? iX.y : SCREEN_ASPECT_RATIO;
 
-  vec3 ray = normalize(iCameraMat3 * vec3(screen.x * -SCREEN_ASPECT_RATIO, screen.y, PROJECTION_LEN));
+  vec3 ray = normalize(iCameraMat3 * vec3(screen.x * -aspect, screen.y, PROJECTION_LEN));
 
   oColor = vec4(intersectWithWorld(iCameraPos, ray), 1);
 }

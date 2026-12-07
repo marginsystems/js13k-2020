@@ -1,6 +1,14 @@
 import { debug_mode } from './debug'
 import { mainMenuVisible } from './page'
 
+let menuStartHandler: (() => void) | null = null
+let activityHandler: (() => void) | null = null
+
+export const setKeyboardHandlers = (onMenuStart: () => void, onActivity: () => void) => {
+  menuStartHandler = onMenuStart
+  activityHandler = onActivity
+}
+
 export const KEY_FORWARD = 1
 
 export const KEY_BACKWARD = 2
@@ -74,9 +82,29 @@ if (debug_mode) {
 }
 
 const _setKeyPressed = (e: KeyboardEvent, value: boolean) => {
-  if (!e.keyCode || e.metaKey || !document.activeElement || mainMenuVisible) {
+  if (
+    e.key === ' ' ||
+    e.key === 'ArrowUp' ||
+    e.key === 'ArrowDown' ||
+    e.key === 'ArrowLeft' ||
+    e.key === 'ArrowRight'
+  ) {
+    e.preventDefault()
+  }
+
+  if (mainMenuVisible) {
+    PressedKeys.length = 0
+    if (value && !e.repeat && (e.key === ' ' || e.key === 'Enter')) {
+      e.preventDefault()
+      if (menuStartHandler) menuStartHandler()
+    }
+    return
+  }
+
+  if (!e.keyCode || e.metaKey || !document.activeElement) {
     PressedKeys.length = 0 // Clear pressed status to prevent key sticking when alt+tabbing or showing the menu
   } else {
+    if (value && activityHandler) activityHandler()
     const keyId = _keyMap[e.key] | 0
     if (value && KeyFunctions[keyId]) {
       KeyFunctions[keyId](e.repeat)
@@ -85,5 +113,8 @@ const _setKeyPressed = (e: KeyboardEvent, value: boolean) => {
   }
 }
 
-onkeydown = (ev) => _setKeyPressed(ev, true)
-onkeyup = (ev) => _setKeyPressed(ev, false)
+window.addEventListener('keydown', (ev) => _setKeyPressed(ev, true))
+window.addEventListener('keyup', (ev) => _setKeyPressed(ev, false))
+window.addEventListener('blur', () => {
+  PressedKeys.length = 0
+})

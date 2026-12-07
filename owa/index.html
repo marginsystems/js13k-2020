@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Island Not Found — Arcade Edition</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+      <link rel="stylesheet" href="app.css" />
+  </head>
+
+  <body class="L">
+    <div id="M">
+      <canvas id="C"></canvas>
+      <div id="X" aria-hidden="true"></div>
+      <div id="HUD">SCORE 0  ·  ITEMS 0/4  ·  AREAS 0</div>
+      <div id="HINT">ESC / M: MENU · F: FLASHLIGHT · CLICK OR DRAG: LOOK</div>
+      <div id="TOAST"></div>
+      <div id="T">
+        <h1>Loading Island...</h1>
+      </div>
+      <div id="N">
+        <div class="menu-card">
+          <h1>ISLAND NOT FOUND</h1>
+          <div class="subtitle">ARCADE EDITION · FIRST-PERSON 3D ESCAPE</div>
+          <div class="menu-actions">
+            <button type="button" id="R" class="primary-btn">New Game</button>
+            <div class="save-row">
+              <button type="button" id="S" class="secondary-btn X">Save Game</button>
+              <button type="button" id="L" class="secondary-btn">Load Game</button>
+            </div>
+          </div>
+          <div class="options-grid">
+            <label><input type="checkbox" id="Y" /> Invert Y</label>
+            <label><input type="checkbox" id="Q" checked /> High Quality</label>
+            <label><input type="checkbox" id="H" checked /> Head Bob</label>
+          </div>
+          <label class="vol-row">Music Volume <input type="range" id="V" value="50" /></label>
+          <div class="controls-list">
+            <span><strong>WASD / Arrows</strong> Move</span>
+            <span><strong>Shift</strong> Run</span>
+            <span><strong>Mouse / Drag</strong> Look</span>
+            <span><strong>E / Space</strong> Interact</span>
+            <span><strong>F</strong> Flashlight</span>
+            <span><strong>Esc / M</strong> Menu</span>
+          </div>
+          <div class="start-hint">Press Space, Enter, or click New Game to begin</div>
+          <div class="credits">
+            Original game by Ben Clark &amp; Salvatore Previti (MIT) · Open Web Arcade
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="app.js"></script>
+  </body>
+</html>

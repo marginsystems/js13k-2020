@@ -15,7 +15,7 @@ import {
   debug_updateCameraDirection,
   debug_updateCameraEulerAngles
 } from './debug'
-import { canvasElement, mouseYInversion, headBobEnabled } from './page'
+import { canvasElement, mouseYInversion, headBobEnabled, mainMenuVisible } from './page'
 import { cos, sin, wrapAngleInRadians, clamp, DEG_TO_RAD } from './math/scalar'
 import {
   vec3Temp0,
@@ -153,14 +153,42 @@ updateCameraDirFromEulerAngles()
 
 debug_updateCameraPosition(cameraPos)
 
-onmousemove = (e) => {
-  if (document.pointerLockElement === canvasElement && !GAME_OBJECTS._submarine._gameEnded) {
-    cameraEuler.x = wrapAngleInRadians(cameraEuler.x - e.movementX * MOUSE_ROTATION_SENSITIVITY_X)
+let isDraggingLook = false
+let lastDragX = 0
+let lastDragY = 0
 
+window.addEventListener('pointerdown', (e) => {
+  if (e.target === canvasElement && !mainMenuVisible && document.pointerLockElement !== canvasElement) {
+    isDraggingLook = true
+    lastDragX = e.clientX
+    lastDragY = e.clientY
+  }
+})
+
+window.addEventListener('pointerup', () => {
+  isDraggingLook = false
+})
+
+window.addEventListener('pointermove', (e) => {
+  if (mainMenuVisible || GAME_OBJECTS._submarine._gameEnded) return
+
+  if (document.pointerLockElement === canvasElement) {
+    cameraEuler.x = wrapAngleInRadians(cameraEuler.x - e.movementX * MOUSE_ROTATION_SENSITIVITY_X)
     cameraEuler.y = clamp(
       cameraEuler.y + e.movementY * mouseYInversion * MOUSE_ROTATION_SENSITIVITY_Y,
       -87 * DEG_TO_RAD,
       87 * DEG_TO_RAD
     )
+  } else if (isDraggingLook) {
+    const dx = e.clientX - lastDragX
+    const dy = e.clientY - lastDragY
+    lastDragX = e.clientX
+    lastDragY = e.clientY
+    cameraEuler.x = wrapAngleInRadians(cameraEuler.x - dx * 0.004)
+    cameraEuler.y = clamp(
+      cameraEuler.y + dy * mouseYInversion * 0.004,
+      -87 * DEG_TO_RAD,
+      87 * DEG_TO_RAD
+    )
   }
-}
+})

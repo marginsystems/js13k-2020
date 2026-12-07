@@ -1,12 +1,12 @@
 import { min, DEG_TO_RAD } from './math/scalar'
-import { objectAssign } from './core/objects'
-import { KEY_MAIN_MENU, KeyFunctions } from './keyboard'
+import { KEY_MAIN_MENU, KeyFunctions, setKeyboardHandlers } from './keyboard'
 import { vec3Set } from './math/vec3'
 import { vec2Set } from './math/vec2'
 import { cameraPos, cameraEuler } from './camera'
 import { playMusic, pauseMusic, setVolume } from './music'
 import { setText } from './text'
 import { debug_mode } from './debug'
+import { markPlayerActed } from './owa-score'
 
 export const body = document.body
 
@@ -14,14 +14,7 @@ export const canvasElement = document.getElementById('C') as HTMLCanvasElement
 
 export const gameTextElement = document.getElementById('T') as HTMLDivElement
 
-/** Total horizontal and vertical padding to apply to the main element */
-const MAIN_ELEMENT_PADDING = 30
-
-/** The aspext ratio of the main element. Main and canvas will be resized accordingly. */
-const MAIN_ELEMENT_ASPECT_RATIO = 1.5
-
-/** The maximum width of the main element, and the canvas. */
-const MAIN_ELEMENT_MAX_WIDTH = 1200
+const MAX_RENDER_WIDTH_HIGH = 960
 
 export let mainMenuVisible: boolean
 
@@ -33,10 +26,8 @@ export let mouseYInversion = 1
 
 export let headBobEnabled = true
 
-/** The main element that holds the canvas and the main menu. */
-const mainElement = document.getElementById('M') as HTMLDivElement
-
-const newGameButton = document.getElementById('R') as HTMLDivElement
+const menuOverlay = document.getElementById('N') as HTMLDivElement
+const newGameButton = document.getElementById('R') as HTMLButtonElement
 
 const highQualityCheckbox = document.getElementById('Q') as HTMLInputElement
 const invertYCheckbox = document.getElementById('Y') as HTMLInputElement
@@ -47,25 +38,17 @@ export const saveGameButton = document.getElementById('S')
 
 export const loadGameButton = document.getElementById('L')
 
-/** Handle resize event to update canvas size. */
+let hadPointerLock = false
+
+/** Full-viewport responsive resolution with smooth WebGL2 raymarch scaling */
 const handleResize = () => {
-  let cw = min(MAIN_ELEMENT_MAX_WIDTH, innerWidth - MAIN_ELEMENT_PADDING)
-  let ch = innerHeight - MAIN_ELEMENT_PADDING
-  if (MAIN_ELEMENT_ASPECT_RATIO >= cw / ch) {
-    ch = cw / MAIN_ELEMENT_ASPECT_RATIO
-  } else {
-    cw = ch * MAIN_ELEMENT_ASPECT_RATIO
-  }
+  const vw = Math.max(1, window.innerWidth)
+  const vh = Math.max(1, window.innerHeight)
 
-  const whStyles = { width: cw | 0, height: ch | 0, fontSize: `${(ch / 23) | 0}px` }
-  objectAssign(mainElement.style, whStyles)
-  objectAssign(canvasElement.style, whStyles)
-
-  let { clientWidth: w, clientHeight: h } = mainElement
-  if (!highQualityCheckbox.checked) {
-    w = (w / 2) | 0
-    h = (h / 2) | 0
-  }
+  const maxW = highQualityCheckbox.checked ? MAX_RENDER_WIDTH_HIGH : Math.round(MAX_RENDER_WIDTH_HIGH / 2)
+  const scale = min(1, maxW / vw)
+  const w = Math.max(240, Math.round(vw * scale))
+  const h = Math.max(160, Math.round(vh * scale))
 
   renderWidth = w
   renderHeight = h
@@ -77,32 +60,44 @@ export const showMainMenu = () => {
   pauseMusic()
   mainMenuVisible = true
   body.className = 'N'
-  document.exitPointerLock()
+  hadPointerLock = false
+  if (document.pointerLockElement && document.exitPointerLock) {
+    try {
+      document.exitPointerLock()
+    } catch {}
+  }
 }
 
 document.onpointerlockchange = () => {
-  // document.pointerLockElement is falsy if we've unlocked
-  if (!document.pointerLockElement) {
-    if (!debug_mode) {
+  if (document.pointerLockElement === canvasElement) {
+    hadPointerLock = true
+  } else if (hadPointerLock) {
+    hadPointerLock = false
+    if (!debug_mode && !mainMenuVisible) {
       showMainMenu()
     }
   }
 }
 
-const canvasRequestPointerLock = (e?: MouseEvent) =>
-  (!e || !e.button) && !mainMenuVisible && canvasElement.requestPointerLock()
+const canvasRequestPointerLock = (e?: MouseEvent) => {
+  if ((!e || !e.button) && !mainMenuVisible && canvasElement.requestPointerLock) {
+    try {
+      const p: any = canvasElement.requestPointerLock()
+      if (p && typeof p.catch === 'function') p.catch(() => {})
+    } catch {}
+  }
+}
 
-export let gameStarted: Boolean
+export let gameStarted: boolean = false
 
 export const startOrResumeClick = (newGame = true) => {
+  markPlayerActed()
   if (!gameStarted) {
-    saveGameButton.className = ''
+    if (saveGameButton) saveGameButton.className = 'secondary-btn'
     if (newGame) {
-      setText('Where am I? How did I get here?', 2)
+      setText('Where am I? How did I get here?', 3)
     }
-    //set camera pos
     newGameButton.innerText = 'Resume Game'
-    //start positions:
     vec3Set(cameraPos, -44, 4, 11)
     vec2Set(cameraEuler, 70 * DEG_TO_RAD, 0 * DEG_TO_RAD)
 
@@ -115,34 +110,39 @@ export const startOrResumeClick = (newGame = true) => {
 }
 
 handleResize()
-onresize = handleResize
+window.addEventListener('resize', handleResize)
 
 newGameButton.onclick = () => startOrResumeClick()
 
-KeyFunctions[KEY_MAIN_MENU] = showMainMenu
+// Allow clicking the backdrop outside controls/buttons to start or resume cleanly
+menuOverlay.addEventListener('click', (e) => {
+  if (e.target === menuOverlay) {
+    startOrResumeClick()
+  }
+})
 
-canvasElement.onmousedown = canvasRequestPointerLock
+KeyFunctions[KEY_MAIN_MENU] = showMainMenu
+setKeyboardHandlers(() => startOrResumeClick(), markPlayerActed)
+
+canvasElement.addEventListener('mousedown', (e) => {
+  markPlayerActed()
+  canvasRequestPointerLock(e)
+})
+
 highQualityCheckbox.onchange = handleResize
 invertYCheckbox.onchange = () => (mouseYInversion = invertYCheckbox.checked ? -1 : 1)
 headBobCheckbox.onchange = () => (headBobEnabled = headBobCheckbox.checked)
+musicVolumeSlider.oninput = () => setVolume((musicVolumeSlider.value as any) / 100)
 musicVolumeSlider.onchange = () => setVolume((musicVolumeSlider.value as any) / 100)
 
 export const gl = canvasElement.getContext('webgl2', {
-  /** Boolean that indicates if the canvas contains an alpha buffer. */
   alpha: false,
-  /** Boolean that hints the user agent to reduce the latency by desynchronizing the canvas paint cycle from the event loop */
   desynchronized: true,
-  /** Boolean that indicates whether or not to perform anti-aliasing. */
   antialias: false,
-  /** Boolean that indicates that the drawing buffer has a depth buffer of at least 16 bits. */
   depth: false,
-  /** Boolean that indicates if a context will be created if the system performance is low or if no hardware GPU is available. */
   failIfMajorPerformanceCaveat: false,
-  /** A hint to the user agent indicating what configuration of GPU is suitable for the WebGL context. */
   powerPreference: 'high-performance',
-  /** If the value is true the buffers will not be cleared and will preserve their values until cleared or overwritten. */
   preserveDrawingBuffer: false,
-  /** Boolean that indicates that the drawing buffer has a stencil buffer of at least 8 bits. */
   stencil: false
 })
 

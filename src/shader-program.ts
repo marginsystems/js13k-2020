@@ -16,7 +16,7 @@ import { ANIMATIONS } from './state/animations'
 import { sin, cos, min } from './math/scalar'
 import { vec3Normalize, vec3Temp0, vec3Set } from './math/vec3'
 import { GL_VERTEX_SHADER, GL_FRAGMENT_SHADER } from './gl/gl-constants'
-import { gl } from './page'
+import { gl, renderWidth, renderHeight } from './page'
 import { gameTime } from './time'
 
 export const loadShaderFunction = (mainFunction: string) => {
@@ -136,7 +136,7 @@ export const loadShaderFunction = (mainFunction: string) => {
       iX,
       // inner ramp on oil rig
       6 - ANIMATIONS._oilrigRamp2._value * 6,
-      0,
+      renderWidth / Math.max(1, renderHeight),
       0,
       0
     )
