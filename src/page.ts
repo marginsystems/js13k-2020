@@ -167,6 +167,14 @@ export const gl = canvasElement.getContext('webgl2', {
   stencil: false
 })
 
+export const enableLowSpecMode = () => {
+  if (isSoftwareRenderer) return
+  isSoftwareRenderer = true
+  highQualityCheckbox.checked = false
+  document.documentElement.classList.add('sw-gl')
+  handleResize()
+}
+
 isSoftwareRenderer = detectSoftwareRenderer(gl)
 if (isSoftwareRenderer) {
   highQualityCheckbox.checked = false

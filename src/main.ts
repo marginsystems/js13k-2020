@@ -1,5 +1,5 @@
 import './css/styles.css'
-import { mainMenuVisible, renderHeight, renderWidth, gl, showMainMenu, glFrameBuffer, isSoftwareRenderer } from './page'
+import { mainMenuVisible, renderHeight, renderWidth, gl, showMainMenu, glFrameBuffer, isSoftwareRenderer, enableLowSpecMode } from './page'
 import { debug_beginFrame, debug_endFrame, debug_trycatch_wrap, debug_log, debug_updateCameraPosition } from './debug'
 
 import { min } from './math/scalar'
@@ -31,6 +31,8 @@ setTimeout(() => {
   showMainMenu()
   window.OWA?.ready?.()
 
+  let slowFrames = 0
+
   const animationFrame = debug_trycatch_wrap(
     (browserTimeInMilliseconds: number) => {
       requestAnimationFrame(animationFrame)
@@ -42,6 +44,7 @@ setTimeout(() => {
         return
       }
 
+      const frameStart = performance.now()
       updateCamera()
 
       if (!mainMenuVisible) {
@@ -71,6 +74,12 @@ setTimeout(() => {
       mainShader(renderWidth, renderHeight)
 
       gl.drawArrays(GL_TRIANGLES, 0, 3)
+
+      if (!isSoftwareRenderer && performance.now() - frameStart > 160) {
+        if (++slowFrames >= 2) enableLowSpecMode()
+      } else {
+        slowFrames = 0
+      }
 
       debug_endFrame(gameTime)
     },
