@@ -40,15 +40,36 @@ export const loadGameButton = document.getElementById('L')
 
 let hadPointerLock = false
 
+export let isSoftwareRenderer = false
+
+const detectSoftwareRenderer = (ctx: WebGL2RenderingContext | null): boolean => {
+  if (!ctx) return true
+  try {
+    const ext = ctx.getExtension('WEBGL_debug_renderer_info')
+    const r = String(
+      (ext ? ctx.getParameter(ext.UNMASKED_RENDERER_WEBGL) : '') || ctx.getParameter(ctx.RENDERER) || ''
+    )
+    return /swiftshader|llvmpipe|software|mesa|basic render/i.test(r)
+  } catch {
+    return false
+  }
+}
+
 /** Full-viewport responsive resolution with smooth WebGL2 raymarch scaling */
 const handleResize = () => {
   const vw = Math.max(1, window.innerWidth)
   const vh = Math.max(1, window.innerHeight)
 
-  const maxW = highQualityCheckbox.checked ? MAX_RENDER_WIDTH_HIGH : Math.round(MAX_RENDER_WIDTH_HIGH / 2)
+  const maxW = isSoftwareRenderer
+    ? highQualityCheckbox.checked
+      ? 420
+      : 280
+    : highQualityCheckbox.checked
+    ? MAX_RENDER_WIDTH_HIGH
+    : Math.round(MAX_RENDER_WIDTH_HIGH / 2)
   const scale = min(1, maxW / vw)
-  const w = Math.max(240, Math.round(vw * scale))
-  const h = Math.max(160, Math.round(vh * scale))
+  const w = Math.max(200, Math.round(vw * scale))
+  const h = Math.max(120, Math.round(vh * scale))
 
   renderWidth = w
   renderHeight = h
@@ -145,6 +166,13 @@ export const gl = canvasElement.getContext('webgl2', {
   preserveDrawingBuffer: false,
   stencil: false
 })
+
+isSoftwareRenderer = detectSoftwareRenderer(gl)
+if (isSoftwareRenderer) {
+  highQualityCheckbox.checked = false
+  document.documentElement.classList.add('sw-gl')
+  handleResize()
+}
 
 /** Main framebuffer used for pregenerating the heightmap and to render the collision shader */
 export const glFrameBuffer: WebGLFramebuffer = gl.createFramebuffer()

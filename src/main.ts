@@ -1,5 +1,5 @@
 import './css/styles.css'
-import { mainMenuVisible, renderHeight, renderWidth, gl, showMainMenu, glFrameBuffer } from './page'
+import { mainMenuVisible, renderHeight, renderWidth, gl, showMainMenu, glFrameBuffer, isSoftwareRenderer } from './page'
 import { debug_beginFrame, debug_endFrame, debug_trycatch_wrap, debug_log, debug_updateCameraPosition } from './debug'
 
 import { min } from './math/scalar'
@@ -37,7 +37,7 @@ setTimeout(() => {
 
       debug_beginFrame()
 
-      if (!updateTime(browserTimeInMilliseconds, mainMenuVisible)) {
+      if (!updateTime(browserTimeInMilliseconds, mainMenuVisible, isSoftwareRenderer)) {
         debug_endFrame(gameTime)
         return
       }
