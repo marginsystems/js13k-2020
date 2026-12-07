@@ -9,8 +9,20 @@
   <body class="L">
     <div id="M">
       <canvas id="C"></canvas>
+      <div id="VIG" aria-hidden="true"></div>
       <div id="X" aria-hidden="true"></div>
-      <div id="HUD">SCORE 0  ·  ITEMS 0/4  ·  AREAS 0</div>
+      <div id="HUD">
+        <span id="COMPASS">N</span>
+        <span class="hud-sep">·</span>
+        <span id="SCORE_TXT">SCORE 0 · AREAS 0</span>
+        <span class="hud-sep">·</span>
+        <span id="INV_STRIP">
+          <span class="inv-tag" id="INV_KEY">KEY</span>
+          <span class="inv-tag" id="INV_LIGHT">LIGHT</span>
+          <span class="inv-tag" id="INV_AKEY">TOWER</span>
+          <span class="inv-tag" id="INV_DISK">DISK</span>
+        </span>
+      </div>
       <div id="HINT">ESC / M: MENU · F: FLASHLIGHT · CLICK OR DRAG: LOOK</div>
       <div id="TOAST"></div>
       <div id="T">
@@ -31,8 +43,9 @@
             <label><input type="checkbox" id="Y" /> Invert Y</label>
             <label><input type="checkbox" id="Q" checked /> High Quality</label>
             <label><input type="checkbox" id="H" checked /> Head Bob</label>
+            <label><input type="checkbox" id="A" checked /> Island Audio</label>
           </div>
-          <label class="vol-row">Music Volume <input type="range" id="V" value="50" /></label>
+          <label class="vol-row">Audio Volume <input type="range" id="V" value="50" /></label>
           <div class="controls-list">
             <span><strong>WASD / Arrows</strong> Move</span>
             <span><strong>Shift</strong> Run</span>

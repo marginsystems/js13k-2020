@@ -45,7 +45,26 @@ export const initCollider = () => {
   gl.framebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, colliderTexture, 0)
 }
 
-export const updateCollider = () => {
+let colliderDirtyFrames = 6
+let lastColX = NaN
+let lastColY = NaN
+let lastColZ = NaN
+
+export const markColliderDirty = () => {
+  colliderDirtyFrames = 6
+}
+
+export const updateCollider = (force = false) => {
+  const moved =
+    Math.abs(cameraPos.x - lastColX) > 0.0005 ||
+    Math.abs(cameraPos.y - lastColY) > 0.0005 ||
+    Math.abs(cameraPos.z - lastColZ) > 0.0005
+
+  if (!force && !moved && colliderDirtyFrames <= 0) {
+    return
+  }
+  if (colliderDirtyFrames > 0) colliderDirtyFrames--
+
   collisionShader(COLLIDER_SIZE, COLLIDER_SIZE, true)
 
   gl.bindFramebuffer(GL_FRAMEBUFFER, colliderFrameBuffer)
@@ -98,4 +117,8 @@ export const updateCollider = () => {
     cameraPos.x *= CAMERA_MAX_DISTANCE_FROM_CENTER / distanceFromCenter
     cameraPos.z *= CAMERA_MAX_DISTANCE_FROM_CENTER / distanceFromCenter
   }
+
+  lastColX = cameraPos.x
+  lastColY = cameraPos.y
+  lastColZ = cameraPos.z
 }

@@ -102,11 +102,14 @@ const ANIMATIONS = {
 
 const ANIMATIONS_LIST: Animation[] = objectValues(ANIMATIONS)
 let RUMBLING: boolean = false
+let ANY_ANIM_RUNNING: boolean = false
 
 function updateAnimations() {
   RUMBLING = false
+  ANY_ANIM_RUNNING = false
   for (const anim of ANIMATIONS_LIST) {
     if (anim._running) {
+      ANY_ANIM_RUNNING = true
       if (anim._rumble) {
         RUMBLING = anim._rumble(anim._value)
       }
@@ -127,4 +130,4 @@ function runAnimation(anim: Animation, direction = 1) {
   anim._running = direction
 }
 
-export { ANIMATIONS, RUMBLING, runAnimation, updateAnimations }
+export { ANIMATIONS, RUMBLING, ANY_ANIM_RUNNING, runAnimation, updateAnimations }

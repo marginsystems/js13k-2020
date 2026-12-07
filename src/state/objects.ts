@@ -7,6 +7,13 @@ import { objectValues } from '../core/objects'
 import { MINIGAME, MINIGAME_LOADING, MINIGAME_INACTIVE, MINIGAME_COMPLETE, MINIGAME_COMPLETE_2 } from './minigame'
 import { vec2Set } from '../math/vec2'
 import { DEG_TO_RAD } from '../math/scalar'
+import {
+  playPickupSfx,
+  playFlashlightClick,
+  playMechanismSfx,
+  playLockedSfx,
+  playEscapeSfx
+} from '../ambiance'
 
 interface GameObject {
   _location: Vec3
@@ -31,6 +38,7 @@ const GAME_OBJECTS = {
     _onInteract() {
       this._visible = false
       INVENTORY._key = true
+      playPickupSfx()
       setText('You picked up a key', 3)
     },
     _onLookAt: () => 'A key, how convenient! [press E or Space to collect]'
@@ -43,6 +51,7 @@ const GAME_OBJECTS = {
     _onInteract() {
       this._visible = false
       INVENTORY._flashlight = true
+      playPickupSfx()
       setText('You picked up the flashlight. [Press F to activate/deactivate]', 3)
     },
     _onLookAt: () => 'Pick up the flashlight [press E or Space]'
@@ -62,7 +71,10 @@ const GAME_OBJECTS = {
     _onInteract() {
       if (INVENTORY._antennaKey) {
         this._visible = false
+        playMechanismSfx()
         runAnimation(ANIMATIONS._antennaDoor)
+      } else {
+        playLockedSfx()
       }
       this._checked = true
     },
@@ -77,6 +89,7 @@ const GAME_OBJECTS = {
     _onInteract() {
       INVENTORY._antennaKey = true
       this._visible = false
+      playPickupSfx()
       GAME_OBJECTS._monumentButton._visible = true
       runAnimation(ANIMATIONS._monumentDescend, -1) //play monumentDescend in reverse
     },
@@ -89,6 +102,7 @@ const GAME_OBJECTS = {
     _onInteract() {
       if (cameraDir.z <= 0) {
         this._visible = false
+        playMechanismSfx()
         runAnimation(ANIMATIONS._oilrigRamp)
         GAME_OBJECTS._oilrigBridge._visible = false
       }
@@ -129,6 +143,7 @@ const GAME_OBJECTS = {
       if (INVENTORY._antennaKey) {
         setText('I already got the key', 2)
       }
+      playMechanismSfx()
       runAnimation(ANIMATIONS._monumentDescend)
       this._visible = false
     },
@@ -148,6 +163,7 @@ const GAME_OBJECTS = {
     _lookAtDistance: 2.5,
     _visible: true,
     _onInteract() {
+      playMechanismSfx()
       runAnimation(ANIMATIONS._oilrigRamp2)
       this._visible = false
     },
@@ -160,6 +176,7 @@ const GAME_OBJECTS = {
     _visible: true,
     _lookAtDistance: 2,
     _onInteract() {
+      playMechanismSfx()
       runAnimation(ANIMATIONS._oilrigWheel)
       this._visible = false
     },
@@ -173,8 +190,11 @@ const GAME_OBJECTS = {
     _onInteract() {
       if (INVENTORY._key) {
         this._visible = false
+        playMechanismSfx()
         runAnimation(ANIMATIONS._prisonDoor)
         GAME_OBJECTS._antennaInitialLookat._visible = false //no longer do the initial antenna lookat text
+      } else {
+        playLockedSfx()
       }
       this._checked = true
     },
@@ -193,6 +213,7 @@ const GAME_OBJECTS = {
     _onInteract() {
       this._visible = false
       INVENTORY._floppy = true
+      playPickupSfx()
     },
     _onLookAt: () => 'A floppy disk'
   },
@@ -247,6 +268,7 @@ const GAME_OBJECTS = {
     _gameEnded: false,
     _onInteract() {
       this._gameEnded = true
+      playEscapeSfx()
       runAnimation(ANIMATIONS._submarine, -1)
       localStorage['OS13kTrophy,🏝,Island Not Found'] = 'Found a way out!'
       vec3Set(cameraPos, -42, 12, -47)
@@ -278,7 +300,12 @@ const getVisibleObject = (): GameObject => {
 
 const updateGameObjects = () => {
   const visibleObject = getVisibleObject()
-  setText((visibleObject && visibleObject._onLookAt()) || '')
+  const reticle = document.getElementById('X')
+  const promptText = (visibleObject && visibleObject._onLookAt()) || ''
+  if (reticle) {
+    reticle.classList.toggle('active', Boolean(visibleObject && promptText))
+  }
+  setText(promptText)
   if (visibleObject && PressedKeys[KEY_ACTION]) {
     visibleObject._onInteract()
   }
@@ -286,5 +313,10 @@ const updateGameObjects = () => {
 
 export { GAME_OBJECTS, INVENTORY, updateGameObjects }
 
-KeyFunctions[KEY_FLASHLIGHT_TOGGLE] = (repeat: boolean) =>
-  !repeat && (GAME_OBJECTS._flashlight._active = INVENTORY._flashlight && !GAME_OBJECTS._flashlight._active)
+KeyFunctions[KEY_FLASHLIGHT_TOGGLE] = (repeat: boolean) => {
+  if (!repeat && INVENTORY._flashlight) {
+    GAME_OBJECTS._flashlight._active = !GAME_OBJECTS._flashlight._active
+    document.body.classList.toggle('flashlight-on', GAME_OBJECTS._flashlight._active)
+    playFlashlightClick(GAME_OBJECTS._flashlight._active)
+  }
+}

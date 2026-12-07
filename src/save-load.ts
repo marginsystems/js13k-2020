@@ -6,6 +6,8 @@ import { startOrResumeClick, loadGameButton, saveGameButton, gameStarted } from 
 import { MINIGAME } from './state/minigame'
 import { updateMinigameTexture } from './texture-screen'
 import { syncLoadedProgress } from './owa-score'
+import { resetStepTracking } from './ambiance'
+import { markColliderDirty } from './collider'
 
 const data = [GAME_OBJECTS, INVENTORY, ANIMATIONS, MINIGAME, cameraPos, cameraEuler]
 
@@ -38,6 +40,9 @@ const LOAD_GAME = () => {
     clearTexts()
     startOrResumeClick(false) //call this first to update the "started" state before actually setting the load game state:
     deepMerge(data, JSON.parse(savedGame))
+    resetStepTracking()
+    markColliderDirty()
+    document.body.classList.toggle('flashlight-on', Boolean(GAME_OBJECTS._flashlight._active))
     syncLoadedProgress()
     setText('Game loaded', 2)
     updateMinigameTexture()

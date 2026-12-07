@@ -6,7 +6,7 @@ import { min } from './math/scalar'
 import { updateCamera, cameraPos } from './camera'
 import { buildHeightmapTexture } from './texture-heightmap'
 import { buildNoiseTexture } from './texture-noise'
-import { updateAnimations } from './state/animations'
+import { updateAnimations, RUMBLING, ANY_ANIM_RUNNING } from './state/animations'
 import { updateGameObjects, GAME_OBJECTS } from './state/objects'
 import { updateText } from './text'
 import { loadMainShader, mainShader, prerenderedShader } from './shader-program'
@@ -19,6 +19,8 @@ import { loadMusic } from './music'
 import { GL_TRIANGLES, GL_FRAMEBUFFER } from './gl/gl-constants'
 import { updateTime, gameTime } from './time'
 import { updateIslandProgress } from './owa-score'
+import { updateAmbiance } from './ambiance'
+import { PressedKeys, KEY_RUN } from './keyboard'
 
 setTimeout(() => {
   buildNoiseTexture()
@@ -48,13 +50,14 @@ setTimeout(() => {
       updateCamera()
 
       if (!mainMenuVisible) {
-        if (!GAME_OBJECTS._submarine._gameEnded) {
-          updateCollider()
-        }
         updateAnimations()
+        if (!GAME_OBJECTS._submarine._gameEnded) {
+          updateCollider(ANY_ANIM_RUNNING)
+        }
         updateGameObjects()
         updateText()
         updateIslandProgress(true)
+        updateAmbiance(cameraPos.x, cameraPos.y, cameraPos.z, gameTime, RUMBLING, Boolean(PressedKeys[KEY_RUN]))
       }
 
       debug_updateCameraPosition(cameraPos)

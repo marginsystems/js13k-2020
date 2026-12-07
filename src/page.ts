@@ -7,6 +7,7 @@ import { playMusic, pauseMusic, setVolume } from './music'
 import { setText } from './text'
 import { debug_mode } from './debug'
 import { markPlayerActed } from './owa-score'
+import { resumeAmbiance, pauseAmbiance, setAmbianceVolume, setAmbianceEnabled, resetStepTracking } from './ambiance'
 
 export const body = document.body
 
@@ -14,7 +15,7 @@ export const canvasElement = document.getElementById('C') as HTMLCanvasElement
 
 export const gameTextElement = document.getElementById('T') as HTMLDivElement
 
-const MAX_RENDER_WIDTH_HIGH = 960
+const MAX_RENDER_WIDTH_HIGH = 1080
 
 export let mainMenuVisible: boolean
 
@@ -33,6 +34,7 @@ const highQualityCheckbox = document.getElementById('Q') as HTMLInputElement
 const invertYCheckbox = document.getElementById('Y') as HTMLInputElement
 const musicVolumeSlider = document.getElementById('V') as HTMLInputElement
 const headBobCheckbox = document.getElementById('H') as HTMLInputElement
+const ambianceCheckbox = document.getElementById('A') as HTMLInputElement | null
 
 export const saveGameButton = document.getElementById('S')
 
@@ -79,8 +81,10 @@ const handleResize = () => {
 
 export const showMainMenu = () => {
   pauseMusic()
+  pauseAmbiance()
   mainMenuVisible = true
-  body.className = 'N'
+  body.classList.remove('L')
+  body.classList.add('N')
   hadPointerLock = false
   if (document.pointerLockElement && document.exitPointerLock) {
     try {
@@ -121,12 +125,14 @@ export const startOrResumeClick = (newGame = true) => {
     newGameButton.innerText = 'Resume Game'
     vec3Set(cameraPos, -44, 4, 11)
     vec2Set(cameraEuler, 70 * DEG_TO_RAD, 0 * DEG_TO_RAD)
+    resetStepTracking()
 
     gameStarted = true
   }
   playMusic()
+  resumeAmbiance()
   mainMenuVisible = false
-  body.className = ''
+  body.classList.remove('L', 'N')
   canvasRequestPointerLock()
 }
 
@@ -153,8 +159,16 @@ canvasElement.addEventListener('mousedown', (e) => {
 highQualityCheckbox.onchange = handleResize
 invertYCheckbox.onchange = () => (mouseYInversion = invertYCheckbox.checked ? -1 : 1)
 headBobCheckbox.onchange = () => (headBobEnabled = headBobCheckbox.checked)
-musicVolumeSlider.oninput = () => setVolume((musicVolumeSlider.value as any) / 100)
-musicVolumeSlider.onchange = () => setVolume((musicVolumeSlider.value as any) / 100)
+if (ambianceCheckbox) {
+  ambianceCheckbox.onchange = () => setAmbianceEnabled(ambianceCheckbox.checked)
+}
+const applyVolume = () => {
+  const v = Number(musicVolumeSlider.value) / 100
+  setVolume(v)
+  setAmbianceVolume(v)
+}
+musicVolumeSlider.oninput = applyVolume
+musicVolumeSlider.onchange = applyVolume
 
 export const gl = canvasElement.getContext('webgl2', {
   alpha: false,

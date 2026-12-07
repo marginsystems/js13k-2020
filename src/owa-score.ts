@@ -1,7 +1,8 @@
 import { GAME_OBJECTS, INVENTORY } from './state/objects'
 import { ANIMATIONS } from './state/animations'
 import { MINIGAME, MINIGAME_COMPLETE, MINIGAME_COMPLETE_2 } from './state/minigame'
-import { cameraPos } from './camera'
+import { cameraPos, cameraDir } from './camera'
+import { playDiscoverySfx } from './ambiance'
 
 declare global {
   interface Window {
@@ -22,9 +23,12 @@ let escapedPosted = false
 
 const awardedMilestones = new Set<string>()
 
-const hudEl = () => document.getElementById('HUD')
+const scoreTxtEl = () => document.getElementById('SCORE_TXT')
+const compassEl = () => document.getElementById('COMPASS')
 const toastEl = () => document.getElementById('TOAST')
 let toastTimer: number | null = null
+
+const CARDINALS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW']
 
 const showToast = (msg: string) => {
   const el = toastEl()
@@ -43,6 +47,7 @@ const grantMilestone = (id: string, pts: number, label: string, silent = false) 
   milestoneScore += pts
   if (!silent) {
     showToast(`+${pts} · ${label}`)
+    playDiscoverySfx()
   }
 }
 
@@ -54,16 +59,26 @@ export const computeIslandScore = (): number => {
   return milestoneScore + visitedSectors.size * 25
 }
 
+const setOwned = (id: string, owned: boolean) => {
+  const el = document.getElementById(id)
+  if (el) el.classList.toggle('owned', owned)
+}
+
 const renderHud = () => {
-  const el = hudEl()
-  if (!el) return
-  const items =
-    (INVENTORY._key ? 1 : 0) +
-    (INVENTORY._flashlight ? 1 : 0) +
-    (INVENTORY._antennaKey ? 1 : 0) +
-    (INVENTORY._floppy ? 1 : 0)
-  const score = computeIslandScore()
-  el.textContent = `SCORE ${score}  ·  ITEMS ${items}/4  ·  AREAS ${visitedSectors.size}`
+  const st = scoreTxtEl()
+  if (st) {
+    const score = computeIslandScore()
+    st.textContent = `SCORE ${score} · AREAS ${visitedSectors.size}`
+  }
+  const cp = compassEl()
+  if (cp) {
+    const deg = ((Math.atan2(cameraDir.x, cameraDir.z) * 180) / Math.PI + 360) % 360
+    cp.textContent = CARDINALS[Math.round(deg / 45) % 8]
+  }
+  setOwned('INV_KEY', INVENTORY._key)
+  setOwned('INV_LIGHT', INVENTORY._flashlight)
+  setOwned('INV_AKEY', INVENTORY._antennaKey)
+  setOwned('INV_DISK', INVENTORY._floppy)
 }
 
 const postScore = (checkpoint: boolean) => {
